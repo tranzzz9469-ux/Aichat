@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini Chat</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f2f2f2;
+margin:0;
+}
+
+#chat{
+height:80vh;
+overflow:auto;
+padding:15px;
+background:white;
+}
+
+.msg{
+margin:10px 0;
+}
+
+.user{
+color:#1565C0;
+font-weight:bold;
+}
+
+.bot{
+color:#2E7D32;
+font-weight:bold;
+}
+
+#bottom{
+display:flex;
+padding:10px;
+background:white;
+}
+
+input{
+flex:1;
+padding:12px;
+font-size:16px;
+}
+
+button{
+padding:12px;
+margin-left:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="chat"></div>
+
+<div id="bottom">
+<input id="msg" placeholder="Nhập tin nhắn...">
+<button onclick="send()">Gửi</button>
+</div>
+
+<script>
+
+const API_KEY="AQ.Ab8RN6J_KErjH2CqjPagM1dqfESFXi3YOonJZ7C2BLaCXvG_NQ";
+
+function add(name,text,color){
+
+document.getElementById("chat").innerHTML+=`
+<div class="msg">
+<div style="font-weight:bold;color:${color}">
+${name}
+</div>
+<div>${text}</div>
+</div>
+`;
+
+chat.scrollTop=chat.scrollHeight;
+
+}
+
+async function send(){
+
+let input=document.getElementById("msg");
+
+let text=input.value.trim();
+
+if(!text)return;
+
+input.value="";
+
+add("Bạn",text,"#1565C0");
+
+try{
+
+let res=await fetch(
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+API_KEY,
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+contents:[
+{
+parts:[
+{text:text}
+]
+}
+]
+})
+});
+
+let data=await res.json();
+
+let reply=data.candidates[0].content.parts[0].text;
+
+add("Gemini",reply,"green");
+
+}catch(e){
+
+add("Gemini","Lỗi: "+e,"green");
+
+}
+
+}
+
+document.getElementById("msg").addEventListener("keypress",function(e){
+if(e.key==="Enter")send();
+});
+
+</script>
+
+</body>
+</html>
